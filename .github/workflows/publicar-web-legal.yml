@@ -1,0 +1,50 @@
+name: Publicar web legal de Trote Libre
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'privacidad.html'
+      - 'terminos.html'
+      - 'style.css'
+      - 'icon.png'
+      - '.github/workflows/publicar-web-legal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: trotelibre-web-legal-v10
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Obtener contenido
+        uses: actions/checkout@v4
+
+      - name: Preparar archivos estaticos
+        shell: bash
+        run: |
+          mkdir -p _site
+          cp index.html privacidad.html terminos.html style.css icon.png _site/
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir sitio
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
